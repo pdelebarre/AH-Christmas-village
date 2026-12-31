@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Village lights: solder board guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, exact workbench manual, warm like a winter evening.
+   IDEA: a kit instruction booklet for a first project: one big 3D bench, one numbered step at a time, from laptop to lit village.
+   PICTURE: the bench in 3D; each step adds its parts, glowing until the next.
+   COLOUR and TYPE: pine-green bench with candle-amber accent; Fraunces titles, Inter text.
+   LAYOUT: 3D view on top, step card below with a parts/connections table and Previous/Next, steps grouped by phase. */
+:root{color-scheme:light dark;--bg:light-dark(#f3efe6,#14201b);--ink:light-dark(#1d2a24,#eef0ea);--mut:light-dark(#5b6a62,#a9b6ae);--card:light-dark(#ffffff,#1c2b24);--line:light-dark(#d9d2c3,#2f4238);--acc:#d9822b;--pine:#1f4d3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+code{font-size:.9em;background:light-dark(#efe9dc,#22352c);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between;padding:18px max(4vw,16px) 10px}
+.top h1{font-size:clamp(24px,3.4vw,36px)}
+.top p{margin:0;color:var(--mut);font-size:14px}
+.stage{position:relative;height:min(60vh,600px);min-height:320px;margin:0 max(2vw,8px);border-radius:16px;overflow:hidden;background:linear-gradient(#2a3d34,#16231d)}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.hint{position:absolute;right:12px;bottom:10px;font-size:13px;color:#cfd8d2;background:rgba(0,0,0,.35);padding:4px 10px;border-radius:999px}
+.phase{position:absolute;left:12px;top:10px;font-size:14px;font-weight:600;color:#1b1206;background:var(--acc);padding:4px 12px;border-radius:999px}
+.sides{display:flex;gap:8px;justify-content:center;margin:12px 16px 0}.sides[hidden]{display:none}.sides button{flex:0 1 220px}.sides button[aria-pressed=true]{background:var(--acc);color:#1b1206;border-color:var(--acc)}
+@media(max-width:700px){.stage{height:92vw;min-height:300px}}
+.sidenote{text-align:center;margin:8px 16px 0;font-weight:600}.sidenote:empty{display:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#cfd8d2;font-size:15px}
+</style>
+<header class="top">
+  <h1>Winter village lights: the solder board</h1>
+  <p>Everything on one board, step by step, seen from the top and from underneath</p>
+</header>
+<div class="stage" id="stage"><div class="load" id="load">Loading the 3D bench…</div><span class="phase" id="phase"></span><span class="hint">Drag to turn, pinch to zoom</span></div>
+<div class="sides" id="sides"><button type="button" id="bTop" aria-pressed="true">Top side</button><button type="button" id="bUnd" aria-pressed="false">Underside</button></div><p class="sidenote" id="sideNote" aria-live="polite"></p>
+
+<style>
+.panel{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;padding:22px max(4vw,16px) 20px;max-width:1240px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.num{display:inline-block;background:var(--acc);color:#1b1206;font-weight:600;border-radius:999px;padding:2px 12px;font-size:14px;margin-bottom:10px}
+.card h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:10px}
+.card ol,.card ul{margin:8px 0 0;padding-left:20px}.card li{margin:4px 0}
+.card p{margin:8px 0 0}
+.warn{margin-top:12px;padding:10px 14px;border-radius:10px;background:light-dark(#fff3e2,#33261a);font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--mut);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.nav{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.go{background:var(--pine);color:#fff;border-color:var(--pine)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+.map{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px 18px}
+.ph{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ph b{width:100%;font-size:13px;color:var(--mut);font-weight:600}
+.ph button{min-height:36px;width:36px;padding:0;font-size:13px;border-radius:999px}
+.ph button[aria-current=step]{background:var(--acc);color:#1b1206;border-color:var(--acc)}
+@media(max-width:800px){.panel{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="panel">
+  <section class="card">
+    <span class="num" id="num">Step 1 of 24</span>
+    <h2 id="title">What you are going to build</h2>
+    <div id="body"></div>
+    <div class="nav">
+      <button id="prev" type="button">Previous</button>
+      <button id="next" class="go" type="button">Next step</button>
+    </div>
+  </section>
+  <section class="card">
+    <h2 id="thead" style="font-size:22px;margin-bottom:8px">In this step</h2>
+    <table><thead id="th"></thead><tbody id="conn"></tbody></table>
+    <p class="note">A hole is a number and a letter, like <b>14A</b>, as printed on your board. The amber points underneath are the ones to solder in this step; the silver ones are already done.</p>
+  </section>
+</main>
+<nav class="map" id="map" aria-label="All steps"></nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const ROW={a:-5,b:-4,c:-3,d:-2,e:-1,f:2,g:3,h:4,i:5,j:6,'T-':-9,'T+':-8,'B+':10,'B-':9};
+// code uses internal letters; the board prints them mirrored (a<->j, b<->i, c<->h, d<->g, e<->f) like a real 830-hole breadboard
+const PRINTED={a:'j',b:'i',c:'h',d:'g',e:'f',f:'e',g:'d',h:'c',i:'b',j:'a'};
+const X=c=>c-32;
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const H=(r,c)=>V(X(c),0,ROW[r]);
+const COL={red:'#d63a2f',black:'#222',orange:'#f08a24',yellow:'#f2c230',green:'#2f9e55',blue:'#2f6fd6',white:'#e8e8e8',purple:'#8a4fd0',gray:'#8b8f8c',brown:'#8a5a2b'};
+const PHASES=['1 · Get ready','2 · Sockets','3 · Power and card','4 · Lights','5 · Sound and button','6 · Finish'];
+const OFFW='<div class="warn"><b>USB unplugged, all modules out</b> while you solder.</div>';
+const STEPS=[
+{id:'end',ph:0,t:'What you are going to build',b:`<p><b>Yes, everything fits.</b> The D1 mini, sound amplifier, card reader and light driver all sit on this one board. Only the back end of the light driver (TLC5947) sticks out, about 2 cm.</p><ul><li>Every module goes in a <b>socket</b>. You never solder a module to the board, and you can pull each one out again.</li><li>You solder in small stages and <b>test after each one</b>.</li><li>The village LEDs, the speaker and the button hang on wires.</li></ul><p>The microSD card pokes out at the front, so you can still take it out.</p>`,hd:['Module','Where'],c:[['D1 mini','left, USB-C over the left edge'],['MAX98357A amplifier','back, middle'],['TLC5947 light driver','back, right'],['microSD module','front, middle']],cam:[4,34,34],tg:[0,0,-3]},
+{id:'kit',ph:0,t:'What you need',b:`<ul><li><b>Female pin sockets</b>, 2.54 mm pitch: two of 8 pins, one of 7, two of 6. If you can't find 7, use 8 and leave the last hole empty.</li><li><b>Solid-core wire</b>, about 0.5–0.6 mm (22–24 AWG). A box of pre-bent breadboard wires is easiest. Don't use the soft stranded kind.</li><li>Soldering iron with a small chisel tip, thin solder with flux (0.6–0.8 mm), side cutters, masking tape.</li><li>Your new <b>multimeter</b>.</li><li>The capacitor (470 µF, 10 V or more), the button, the speaker.</li></ul><p>Set the iron to about <b>350 °C</b> for leaded solder, 370–380 °C for lead-free. Work in fresh air, wash your hands afterwards, and put the iron back in its stand every time.</p><div class="warn"><b>Before you start:</b> upload <b>village_test</b> to the D1 mini. You use it for every test in this guide.</div>`,hd:['Part','Number'],c:[['Socket 8 pins','2 (D1 mini)'],['Socket 7 pins','1 (amplifier)'],['Socket 6 pins','2 (card, light driver)'],['Wires','19 short ones'],['Capacitor 470 µF','1']],cam:[4,34,34],tg:[0,0,-3]},
+{id:'know',ph:0,t:'Get to know the board',b:`<ol><li>Lay the board as in the picture: <b>1 on the left, row A towards you</b>. This is the <b>top side</b>. Put a piece of tape on it and write TOP.</li><li>A hole has a number and a letter: <b>14A</b> is number 14, row A.</li><li>Behind each number, the 5 holes <b>A to E</b> are already joined, and so are <b>F to J</b>. The two halves are not joined.</li><li>The four long lines are the <b>rails</b>: at the back + is the inner line, at the front – is the inner line. Always read the printed + and –.</li></ol><p>Parts go in from the top. You solder on the <b>underside</b>. Tap <b>Underside</b> above to see what happens when you turn the board over: <b>1 stays on the left, but row A moves to the back</b>.</p>`,u:'Turned over: 1 is still on the left, but row A is now at the back.',hd:['Name','Means'],c:[['14A','number 14, row A'],['J+ / J–','rails at the back, next to J'],['A+ / A–','rails at the front, next to A']],cam:[0,30,26],tg:[0,0,0]},
+{id:'joint',ph:0,t:'Practise one good solder joint',b:`<p>Practise first with 3 bits of wire in holes <b>30A, 30C and 30E</b>. Nothing else uses them.</p><ol><li>Push the wire in from the top and bend it a little underneath, so it stays.</li><li>Turn the board over. Hold the iron against <b>both the gold ring and the wire</b>. Count to 2.</li><li>Keep the iron there and touch the solder to the <b>ring</b>, not to the iron. It flows round by itself.</li><li>Take away the solder, then the iron. Don't move anything for 3 seconds.</li><li>Cut the wire just above the solder. Hold the end while you cut: it can fly.</li></ol><div class="warn"><b>Good:</b> a small shiny volcano, no gold ring showing. <b>Bad:</b> a ball that sits only on the wire. A bad joint on DIN makes the lights stay dark.</div>`,u:'Iron against ring and wire together, solder from the other side.',hd:['Looks like','What to do'],c:[['Shiny volcano','good, go on'],['Ball on the wire, gold ring visible','heat ring and wire again, add a little solder'],['Solder touches the next ring','wipe the iron clean and pull it between the two']],cam:[15,16,16],tg:[13,0,2],ucam:[12,14,8],utg:[12.6,1.5,-3.6]},
+{id:'sd1n',ph:1,t:'Sockets for the D1 mini',b:`<ol><li>Push both <b>8-pin sockets onto the pins of the D1 mini</b>. This keeps them straight and at the right distance.</li><li>Put them in the board together: one socket in <b>1B to 8B</b>, the other in <b>1I to 8I</b>. The USB-C points left, over the edge.</li><li>Tape it down, turn the board over.</li><li>Solder <b>one corner pin of each socket</b>. Look from the side: are the sockets flat on the board? If not, heat that pin and press.</li><li>Solder the other pins. Then pull the D1 mini out, gently and straight up.</li></ol>`,u:'Solder 16 pins: 1B–8B and 1I–8I.',hd:['Socket','Holes'],c:[['8 pins, front','1B–8B'],['8 pins, back','1I–8I']],cam:[-10,20,19],tg:[-9,0,1]},
+{id:'sSD',ph:1,t:'Socket for the microSD module',b:`<ol><li>Put a <b>6-pin socket</b> in <b>14E to 19E</b> (row E is the one next to the middle gap).</li><li>Tape it, turn over, solder one end pin, check that it stands straight, then solder the rest.</li></ol><p>Don't put the module in yet.</p>`,u:'Solder 6 pins: 14E–19E.',hd:['Hole','Later meets pin'],c:[['14E','GND'],['15E','MISO'],['16E','CLK'],['17E','MOSI'],['18E','CS'],['19E','3V3']],cam:[2,20,18],tg:[1,0,1]},
+{id:'sAMP',ph:1,t:'Socket for the amplifier',b:`<ol><li>Put the <b>7-pin socket</b> in <b>12F to 18F</b>, on the other side of the middle gap.</li><li>Tape, turn over, one pin, check, then the rest.</li></ol><p>With an 8-pin socket: use 12F to 19F and leave hole 19 empty for good.</p>`,u:'Solder 7 pins: 12F–18F.',hd:['Hole','Later meets pin'],c:[['12F','LRC'],['13F','BCLK'],['14F','DIN'],['15F, 16F','GAIN, SD (no wires)'],['17F','GND'],['18F','VIN']],cam:[1,20,16],tg:[0,0,-1]},
+{id:'sTLC',ph:1,t:'Socket for the light driver',b:`<ol><li>Put the second <b>6-pin socket</b> in <b>22F to 27F</b>.</li><li>Tape, turn over, one pin, check, then the rest.</li></ol><p>All 5 sockets are in now. Compare your board with the picture before you go on: <b>count the holes from the left edge</b>.</p>`,u:'Solder 6 pins: 22F–27F.',hd:['Hole','Later meets pin'],c:[['22F','LAT'],['23F','/OE'],['24F','CLK'],['25F','DIN'],['26F','GND'],['27F','V+']],cam:[9,20,16],tg:[8,0,-1]},
+{id:'pw',ph:2,t:'Power: two wires and a bridge',b:`<p>How to do every wire: cut it, strip <b>5 mm</b> at both ends, bend the ends down, push them in, bend them a little underneath, solder, cut off the rest.</p><ol><li>Red: <b>1J</b> to the <b>+</b> rail behind it, hole 1.</li><li>Black: <b>2J</b> to the <b>–</b> rail behind it, hole 2 (it passes over the + rail).</li><li>At the <b>right edge</b> of the board are two gold rings close together. Join them with a short bare wire through both holes and solder. This connects the two <b>–</b> rails.</li></ol><div class="warn">Leave the same pair at the <b>left</b> edge open.</div>`,u:'Solder 6 points: 1J, 2J, the two rails, and the two rings at the right edge.',c:[['1J (5V)','back + rail, hole 1','red'],['2J (G)','back – rail, hole 2','black'],['right edge ring','right edge ring','bare']],cam:[0,38,3],tg:[0,0,-.5]},
+{id:'c2',ph:2,t:'The capacitor',b:`<ol><li>Find the <b>long leg</b> (+). The other leg has a <b>stripe</b> beside it (–).</li><li>Long leg in the back <b>+</b> rail (the inner line), hole <b>9</b>. Stripe leg in the back <b>–</b> rail (the outer line), hole <b>9</b>.</li><li>Push it down as far as it goes, turn over, solder both legs and cut them.</li></ol><div class="warn"><b>Check twice before you solder:</b> stripe at the very back, next to the edge of the board. The wrong way round it can burst.</div>`,u:'Solder 2 points: + rail hole 9 and – rail hole 9.',hd:['Leg','Hole'],c:[['long leg (+)','back + rail, 9'],['stripe leg (–)','back – rail, 9']],cam:[-3,20,1],tg:[-4,1,-6]},
+{id:'tpw',ph:2,t:'Test 1: power',b:`<p>First without modules, with the multimeter on <b>beep</b>:</p><ol><li>Any + rail hole to any – rail hole: <b>no lasting beep</b>. A short chirp is the capacitor and is fine.</li><li>Back – rail to front – rail: <b>beep</b> (your bridge works).</li></ol><p>Then:</p><ol start="3"><li>Push the D1 mini into its sockets, USB-C to the left.</li><li>Plug in the USB. The small blue LED <b>blinks once per second</b>.</li></ol><div class="warn">A lasting beep in point 1 means a short circuit. <b>Don't plug in the USB.</b> Look underneath for solder that touches two rings.</div>`,hd:['Check','Good'],c:[['+ to –','no lasting beep'],['– to –','beep'],['USB in','blue LED blinks']],cam:[-8,24,22],tg:[-7,0,1]},
+{id:'sd1',ph:2,t:'Card reader: first three wires',b:OFFW+`<ol><li>Black: <b>14A</b> to the front <b>–</b> rail (the inner line), hole 14.</li><li>Orange: <b>1C</b> to <b>19A</b>. It brings the 3.3 V. Lay it along the front, as in the picture.</li><li>Gray: <b>8H</b> to <b>18D</b>. It crosses the middle gap to the left of the sockets.</li></ol><p>Lay the wires flat on the board, <b>around</b> the sockets, never over them. The colours don't matter, the holes do.</p>`,u:'Solder 6 points: 14A, – rail 14, 1C, 19A, 8H, 18D.',c:[['14A (GND)','front – rail, hole 14','black'],['1C (3V3)','19A (3V3)','orange'],['8H (TX)','18D (CS)','gray']],cam:[-2,30,20],tg:[-3,0,2]},
+{id:'sd2',ph:2,t:'Card reader: last three wires',b:OFFW+`<ol><li>Purple: <b>4A</b> to <b>15A</b>.</li><li>Yellow: <b>5A</b> to <b>16A</b>.</li><li>Brown: <b>3A</b> to <b>17A</b>.</li></ol><p>They run side by side along the front.</p>`,u:'Solder 6 points: 3A, 4A, 5A, 15A, 16A, 17A.',c:[['4A (D6)','15A (MISO)','purple'],['5A (D5)','16A (CLK)','yellow'],['3A (D7)','17A (MOSI)','brown']],cam:[-3,28,24],tg:[-3,0,4]},
+{id:'tsd',ph:2,t:'Test 2: the card reader',b:`<ol><li>Multimeter on beep: <b>19E to the + rail: silent</b>. The card reader must never get 5 V.</li><li>USB unplugged: put in the D1 mini, and the microSD module in 14E–19E. <b>The card slot points towards you</b>, the shiny side is up, and its <b>GND pin is on the left</b>.</li><li>Put in the card, plug in the USB, join <b>Winterdorp-TEST</b> (password kerstdorp) and open <b>http://192.168.4.1</b>.</li><li>Tap <b>Test the microSD card</b>: 20 sounds and 21 orchestra files.</li></ol><div class="warn">Read the names on the module before you plug in the USB: <b>GND must be in 14E and 3V3 in 19E</b>.</div>`,hd:['Socket hole','Name on the module'],c:[['14E','GND'],['15E','MISO'],['16E','CLK'],['17E','MOSI'],['18E','CS'],['19E','3V3']],cam:[0,26,28],tg:[-1,0,3]},
+{id:'tl1',ph:3,t:'Light driver: three short wires',b:OFFW+`<ol><li>Black: <b>23J</b> to the back <b>–</b> rail, hole 23.</li><li>Black: <b>26J</b> to the back <b>–</b> rail, hole 26.</li><li>Red: <b>27J</b> to the back <b>+</b> rail, hole 27.</li></ol><p>The black wires pass over the + rail, so keep their plastic coat on up to the hole.</p>`,u:'Solder 6 points: 23J, 26J, 27J and the rail holes behind them.',c:[['23J (/OE)','back – rail, hole 23','black'],['26J (GND)','back – rail, hole 26','black'],['27J (V+)','back + rail, hole 27','red']],cam:[9,24,1],tg:[9,0,-5]},
+{id:'tl2',ph:3,t:'Light driver: three long wires',b:OFFW+`<ol><li>Yellow: <b>5J</b> to <b>24J</b>.</li><li>Blue: <b>6J</b> to <b>25J</b>. These two run side by side between row J and the + rail, under the short wires or over them.</li><li>Green: <b>6D</b> to <b>22H</b>. It runs through the middle gap and crosses between the two back sockets.</li></ol>`,u:'Solder 6 points: 5J, 6J, 6D, 24J, 25J, 22H.',c:[['5J (D2)','24J (CLK)','yellow'],['6J (D1)','25J (DIN)','blue'],['6D (D0)','22H (LAT)','green']],cam:[0,36,5],tg:[0,0,-1.5]},
+{id:'ttl',ph:3,t:'Test 3: the lights',b:`<ol><li>USB unplugged: put in the D1 mini, and the TLC5947 in <b>22F–27F</b>. The end marked <b>DIN</b> goes in the socket, the board points <b>away from you</b>, and <b>LAT is on the left</b>.</li><li>Plug in the USB, join Winterdorp-TEST and tap <b>All outputs on</b>, then <b>All outputs off</b>.</li></ol><p>The three LEDs you already soldered to it should go on and off.</p>`,hd:['Socket hole','Name on the module'],c:[['22F','LAT'],['23F','/OE'],['24F','CLK'],['25F','DIN'],['26F','GND'],['27F','V+']],cam:[4,34,26],tg:[4,0,-5]},
+{id:'am1',ph:4,t:'Amplifier: two short wires',b:OFFW+`<ol><li>Black: <b>17J</b> to the back <b>–</b> rail, hole 17.</li><li>Red: <b>18J</b> to the back <b>+</b> rail, hole 18.</li></ol>`,u:'Solder 4 points: 17J, 18J and the rail holes behind them.',c:[['17J (GND)','back – rail, hole 17','black'],['18J (VIN)','back + rail, hole 18','red']],cam:[2,22,1],tg:[2,0,-5]},
+{id:'am2',ph:4,t:'Amplifier: three sound wires',b:OFFW+`<ol><li>Green: <b>3G</b> to <b>12G</b>.</li><li>Blue: <b>7J</b> to <b>14J</b>.</li><li>White: <b>2D</b> to <b>13H</b>. It runs through the middle gap and crosses just left of the amplifier socket.</li></ol><p>That was the last wire on the board: 19 in total.</p>`,u:'Solder 6 points: 3G, 12G, 7J, 14J, 2D, 13H.',c:[['3G (D4)','12G (LRC)','green'],['7J (RX)','14J (DIN)','blue'],['2D (D8)','13H (BCLK)','white']],cam:[-6,30,6],tg:[-6,0,-1]},
+{id:'tam',ph:4,t:'Test 4: the sound',b:`<ol><li>USB unplugged: put in the D1 mini, and the amplifier in <b>12F–18F</b>. The speaker holes point <b>away from you</b> and <b>LRC is on the left</b>.</li><li>Your speaker stays soldered to it: red in +, black in –.</li><li>Plug in the USB. The blue LED must blink <b>by itself</b>.</li><li>Tap <b>Test the speaker</b>: a clear tone for one second.</li></ol><div class="warn">Hiss, or no blinking? Resolder 12G, 13H and 14J, and the socket pins 12F, 13F and 14F.</div>`,hd:['Socket hole','Name on the module'],c:[['12F','LRC'],['13F','BCLK'],['14F','DIN'],['17F','GND'],['18F','VIN']],cam:[0,28,20],tg:[-1,0,-4]},
+{id:'btn',ph:4,t:'The button',b:OFFW+`<ol><li>Take two wires of 15–20 cm. Flexible wire is fine here.</li><li>Solder one to <b>1A</b> and one to <b>7A</b>.</li><li>Solder the other ends to <b>two legs of the button that are diagonally opposite</b> each other. Diagonal always works, whichever way the button is turned.</li></ol><p>Tape the wires to the board near the holes, so they can't be pulled out.</p><p><b>Test:</b> hold the button and tap <b>Test the button</b>. The page says "pressed, OK".</p>`,u:'Solder 2 points: 1A and 7A.',c:[['1A (3V3)','button, one leg','orange'],['7A (A0)','button, diagonal leg','white']],cam:[-8,24,26],tg:[-9,0,5]},
+{id:'look',ph:5,t:'Look over both sides',b:`<p>All modules out. Compare the board with the picture, <b>top and underside</b>.</p><ol><li>Every joint: no bare gold ring around a pin or wire.</li><li>No solder touching a neighbouring ring. Cut any wire end longer than 1–2 mm.</li><li>Beep test between the sockets, with the pairs in the table. To reach into a socket, push in a bit of wire.</li></ol><p>These must stay <b>silent</b>: 1I to 2I (5 V and GND), 1B to 1I (3.3 V and 5 V), 1B to 2I (3.3 V and GND).</p>`,u:'This is how the finished underside looks: 79 solder points in all, plus your practice ones.',hd:['From D1 socket','Beeps with'],c:[['1B (3V3)','19E'],['2B (D8)','13F'],['3B (D7)','17E'],['4B (D6)','15E'],['5B (D5)','16E'],['6B (D0)','22F'],['1I (5V)','18F, 27F'],['2I (G)','14E, 17F, 23F, 26F'],['3I (D4)','12F'],['5I (D2)','24F'],['6I (D1)','25F'],['7I (RX)','14F'],['8I (TX)','18E']],cam:[0,32,24],tg:[0,0,0]},
+{id:'leds',ph:5,t:'The village LEDs',b:`<p>Take the TLC5947 <b>out of its socket</b> and solder the LED wires to it on the table. Use thin flexible wire and do two or three LEDs at a time.</p><ol><li><b>Outer hole</b> (at the board's edge) = V+: to the <b>long leg</b> of the LED.</li><li><b>Inner hole</b> (next to the number) = OUT: to the <b>short leg</b>.</li><li>Put a sleeve or tape around each bare LED leg.</li><li>Write the OUT number on a piece of tape on each pair.</li><li>Test after every few LEDs with <b>All outputs on</b>.</li></ol><p>The program expects this order, item 1 to 20: OUT 23, 22, 21, 10, 4, 5, 6, 7, 8, 9, 12, 14, 3, 13, 16, 17, 18, 11, 20, 19. OUT 0, 1, 2 and 15 stay free. If you mix two up, change it later in the Mapping tab, no soldering needed.</p>`,hd:['Hole on the TLC5947','LED'],c:[['outer hole (V+)','long leg'],['inner hole (OUT)','short leg']],cam:[29,22,22],tg:[28,-2,2]},
+{id:'done',ph:5,t:'Village program and installation',b:`<ol><li>Take the D1 mini out of its sockets, upload <b>village.ino</b> on its own, and put it back.</li><li>Put in the other modules and the card. Plug in the 5 V 2 A charger.</li><li>Press the button: off, fixed, light show, light and sound, concert.</li><li>Stick a piece of <b>thick card or plastic under the board</b>, so the solder points touch nothing metal. Support the back end of the TLC5947 with a bit of foam.</li></ol><div class="warn"><b>Height:</b> about 17 mm from the board's underside to the top of the D1 mini, plus 2 mm for solder points. That is just under your 2 cm, so use thin card and no tall feet. Measure yours first. Low sockets (5 mm instead of 8.5) save another 3 mm.</div>`,hd:['Part','Height above the table, about'],c:[['Card and solder points','2–3 mm'],['Board','1.6 mm'],['Socket','8.5 mm'],['D1 mini with USB-C','6–7 mm'],['Total','18–20 mm']],cam:[4,34,34],tg:[0,0,-3]}
+];
+
+const NS=STEPS.length;
+const I={};STEPS.forEach((st,k)=>I[st.id]=k);
+
+// ---------- renderer and scene ----------
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);document.getElementById('load').remove();
+const scene=new THREE.Scene();scene.background=new THREE.Color('#1d2c25');
+const camera=new THREE.PerspectiveCamera(40,1,0.5,800);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.maxPolarAngle=Math.PI*0.47;controls.minDistance=6;controls.maxDistance=180;
+scene.add(new THREE.HemisphereLight('#fff6e8','#3a2a1a',0.75));
+const sun=new THREE.DirectionalLight('#fff1dc',0.9);sun.position.set(-40,90,50);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-130,right:130,top:110,bottom:-110,near:1,far:300});scene.add(sun);
+
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:0},o));
+const glowMat=(c,e,o={})=>{const m=mat(c,Object.assign({emissive:e,emissiveIntensity:0},o));m.userData.glow=true;return m};
+const gold=()=>mat('#c9a84a',{metalness:.8,roughness:.3});
+function box(w,h,d,m,x,y,z){const g=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);g.position.set(x,y,z);g.castShadow=g.receiveShadow=true;return g}
+function cyl(r,h,m,x,y,z,seg=20){const g=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),m);g.position.set(x,y,z);g.castShadow=true;return g}
+function tex(w,d,bg,draw,s=64){const cv=document.createElement('canvas');cv.width=Math.round(w*s);cv.height=Math.round(d*s);const g=cv.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,cv.width,cv.height);g.textBaseline='middle';draw(g,s,cv);const t=new THREE.CanvasTexture(cv);t.anisotropy=8;return t}
+function texBox(w,h,d,color,draw,s){const t=tex(w,d,color,draw,s);const side=mat(color);const m=[side,side,mat('#ffffff',{map:t}),side,side,side];const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.castShadow=b.receiveShadow=true;return b}
+function label(text,pos,size=1.2,color='#fff',bg='rgba(20,30,25,.85)'){const cv=document.createElement('canvas'),g=cv.getContext('2d');g.font='600 44px Inter,sans-serif';const w=g.measureText(text).width+28;cv.width=w;cv.height=64;g.font='600 44px Inter,sans-serif';g.fillStyle=bg;g.beginPath();g.roundRect?g.roundRect(0,0,w,64,16):g.rect(0,0,w,64);g.fill();g.fillStyle=color;g.textBaseline='middle';g.fillText(text,14,34);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false}));sp.scale.set(size*w/64,size,1);sp.position.copy(pos);sp.renderOrder=10;return sp}
+
+// parts shown per step range
+const parts=[],tags=[];const world=new THREE.Group();scene.add(world);
+function part(a,b,o={}){const r=Array.isArray(a)?a:[[a,b??a]];const g=new THREE.Group();g.userData={r,nohl:!!o.nohl};world.add(g);parts.push(g);return g}
+
+// table
+const table=box(400,1,300,mat('#6b4a2e',{roughness:.85}),0,-3.9,2);table.castShadow=false;scene.add(table);
+
+// ---------- wiring helpers ----------
+function wire(g,p0,p1,color,lift,r=.17){const d=p0.distanceTo(p1),h=lift??Math.min(6,1.2+d*.16);
+ const a=p0.clone().setY(p0.y+1.0),b=p1.clone().setY(p1.y+1.0),m=p0.clone().lerp(p1,.5).setY(Math.max(p0.y,p1.y)+h);
+ const cur=new THREE.CatmullRomCurve3([p0.clone().setY(p0.y-.3),a,m,b,p1.clone().setY(p1.y-.3)]);
+ const t=new THREE.Mesh(new THREE.TubeGeometry(cur,40,r,8,false),mat(COL[color]||color,{roughness:.45}));t.castShadow=true;g.add(t);
+ for(const p of [p0,p1])g.add(cyl(r+.03,.9,gold(),p.x,p.y+.45,p.z,10));}
+function cable(g,pts,r=.45,color='#222'){g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),80,r,10),mat(color)))}
+function pins(g,list,y=1){const m=gold();for(const p of list){g.add(cyl(.12,y+.2,m,p.x,p.y+y/2-.1,p.z,8));g.add(box(.55,.6,.55,mat('#111'),p.x,p.y+y-.3,p.z))}}
+function resistor(g,p0,p1,bands,by=1.0){const mid=p0.clone().lerp(p1,.5).setY(by);
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,2.4,16),mat('#d9c08c'));
+ body.rotation.z=Math.PI/2;body.rotation.y=-Math.atan2(p1.z-p0.z,p1.x-p0.x);body.position.copy(mid);body.castShadow=true;g.add(body);
+ const dir=p1.clone().sub(p0).setY(0).normalize();
+ bands.forEach((c,i)=>{const b=cyl(.47,.18,mat(c),0,0,0,16);b.rotation.copy(body.rotation);b.position.copy(mid).addScaledVector(dir,-0.7+i*.45);g.add(b)});
+ const lm=mat('#bfc4c7',{metalness:.8,roughness:.3});
+ for(const [p,s] of [[p0,-1],[p1,1]]){const e=mid.clone().addScaledVector(dir,s*1.2);
+  const cur=new THREE.CatmullRomCurve3([e,V(p.x,by,p.z),V(p.x,p.y-.2,p.z)]);g.add(new THREE.Mesh(new THREE.TubeGeometry(cur,12,.07,6),lm))}}
+const R1B=['#8b4513','#111','#d63a2f','#c9a84a'],R2B=['#d63a2f','#d63a2f','#f2c230','#c9a84a'];
+function capacitor(g,x,z,by){const c=cyl(1.0,3.2,mat('#1d2b6b'),x,by+1.9,z,24);g.add(c);const st=cyl(1.02,3.2,mat('#cfd6ea'),x,by+1.9,z,6);g.add(st);return {c,st}}
+
+// ---------- module builders (local origin = board centre, board bottom at y 0) ----------
+function d1(pinLen=1){const g=new THREE.Group();const w=13.5,d=10.1;const T=['3V3','D8','D7','D6','D5','D0','A0','RST'],B=['5V','G','D4','D3','D2','D1','RX','TX'];
+ const px=k=>-4.95+k;
+ const b=texBox(w,.18,d,'#1e4fa6',(c,s)=>{c.font='600 21px Inter,sans-serif';c.fillStyle='#fff';c.textAlign='center';
+  for(let k=0;k<8;k++){const x=(px(k)+w/2)*s;c.fillText(B[k],x,(-4.5+d/2)*s+28);c.fillText(T[k],x,(4.5+d/2)*s-26);
+   c.fillStyle='#c9a84a';c.beginPath();c.arc(x,(-4.5+d/2)*s,9,0,7);c.arc(x,(4.5+d/2)*s,9,0,7);c.fill();c.fillStyle='#fff'}
+  c.font='600 22px Inter,sans-serif';c.fillText('CH340 side up',4.6*s,d*s*.55)});b.position.y=.09;g.add(b);
+ g.add(box(1.7,.4,4.2,mat('#1b1b1b'),-2.2,.38,.4));g.add(box(.9,.3,.7,mat('#1b1b1b'),1.0,.33,.3));g.add(box(.9,.3,.7,mat('#1b1b1b'),3.0,.33,.3));
+ g.add(box(1.5,.6,.8,mat('#eeeeee'),-5.2,.48,3.4));
+ g.add(box(1.4,1.0,3.6,mat('#b8bcc0',{metalness:.8,roughness:.3}),-w/2+.5,.7,0));
+ const led=glowMat('#2a4a9a','#3d7bff');g.add(box(.5,.2,.35,led,-1.6,.28,-3.0));g.userData.led=led;
+ if(pinLen>0){const m=gold();for(let k=0;k<8;k++)for(const z of [-4.5,4.5]){g.add(cyl(.12,pinLen+.5,m,px(k),-(pinLen+.5)/2+.4,z,8));g.add(box(.55,.6,.55,mat('#111'),px(k),-.3,z))}}
+ g.userData.pins=[];for(let k=0;k<8;k++)for(const z of [-4.5,4.5])g.userData.pins.push(V(px(k),0,z));
+ return g}
+function dfp(pinLen=1,card=false){const g=new THREE.Group();const w=8.2,d=8.2;const T=['VCC','RX','TX','DAC_R','DAC_L','SPK1','GND','SPK2'],B=['BUSY','USB-','USB+','ADK2','ADK1','IO2','GND','IO1'];
+ const b=texBox(w,.18,d,'#1f4fa8',(c,s)=>{c.font='600 17px Inter,sans-serif';c.fillStyle='#fff';c.textAlign='center';
+  for(let k=0;k<8;k++){const x=(k-3.5+w/2)*s;c.fillText(T[k],x,(-3.5+d/2)*s+26);c.fillText(B[k],x,(3.5+d/2)*s-26)}
+  c.font='600 24px Inter,sans-serif';c.fillText('DFPlayer Mini',w*s/2,d*s/2)});b.position.y=.09;g.add(b);
+ g.add(box(2.6,.7,5.6,mat('#c7cbcf',{metalness:.7,roughness:.3}),3.3,.55,0));
+ const led=glowMat('#5a1a1a','#ff3b2f');g.add(box(.4,.2,.4,led,-2.6,.28,.6));g.userData.led=led;
+ if(card){g.add(box(3.4,.12,4.3,mat('#2b2b2b'),4.9,.62,0));}
+ if(pinLen>0){const m=gold();for(let k=0;k<8;k++)for(const z of [-3.5,3.5]){g.add(cyl(.12,pinLen+.5,m,k-3.5,-(pinLen+.5)/2+.4,z,8));g.add(box(.55,.6,.55,mat('#111'),k-3.5,-.3,z))}}
+ return g}
+const TLCW=18,TLCD=10.2,TLCN=['LAT','/OE','CLK','DIN','GND','V+'],TLCC=['purple','gray','yellow','blue','black','red'];
+const tlcPx=k=>{const j=k<12?k:23-k;return -TLCW/2+2.9+j+Math.floor(j/3)};
+const tlcPinL=k=>V(-TLCW/2+1,0,-2.5+k),tlcOutL=k=>V(tlcPx(k),0,k<12?TLCD/2-2:-TLCD/2+2),tlcVpL=k=>V(tlcPx(k),0,k<12?TLCD/2-1:-TLCD/2+1);
+function tlc(pinsMode='up'){const g=new THREE.Group();
+ const b=texBox(TLCW,.18,TLCD,'#1d3e8f',(c,s)=>{c.font='600 18px Inter,sans-serif';c.fillStyle='#fff';c.textAlign='left';
+  const zc=z=>(z+TLCD/2)*s,xc=x=>(x+TLCW/2)*s;
+  TLCN.forEach((n,k)=>c.fillText(n,1.6*s,zc(-2.5+k)));c.textAlign='right';['LAT','/OE','CLK','DOUT','GND','V+'].forEach((n,k)=>c.fillText(n,(TLCW-1.6)*s,zc(-2.5+k)));
+  for(let k=0;k<6;k++)for(const x of [1,TLCW-1]){c.fillStyle='#c9a84a';c.beginPath();c.arc(x*s,zc(-2.5+k),9,0,7);c.fill()}
+  c.textAlign='center';c.font='600 15px Inter,sans-serif';
+  for(let k=0;k<24;k++){const o=tlcOutL(k),v=tlcVpL(k);c.fillStyle='#c9a84a';c.beginPath();c.arc(xc(o.x),zc(o.z),9,0,7);c.arc(xc(v.x),zc(v.z),9,0,7);c.fill();c.fillStyle='#fff';c.fillText(String(k),xc(o.x),zc(o.z)+(k<12?-20:20))}
+  c.fillText('V+ = outer row',TLCW*s*.5,zc(-TLCD/2+.35));c.fillText('V+ = outer row',TLCW*s*.5,zc(TLCD/2-.35));
+  c.font='600 26px Inter,sans-serif';c.fillText('TLC5947',TLCW*s*.42,TLCD*s*.47);c.font='600 18px Inter,sans-serif';c.fillText('24-Channel PWM Driver',TLCW*s*.42,TLCD*s*.6)});b.position.y=.09;g.add(b);
+ g.add(box(1.6,.8,1.2,mat('#222'),TLCW/2-4.2,.5,.3));
+ g.add(box(2.4,1.6,2.4,mat('#111'),3,.9,-.5));
+ if(pinsMode==='up'){const P=[];for(let k=0;k<6;k++)P.push(tlcPinL(k).setY(.2));pins(g,P,1.2);}
+ if(pinsMode==='down'){const m=gold();for(let k=0;k<6;k++){const p=tlcPinL(k);g.add(cyl(.12,1.6,m,p.x,-.5,p.z,8));g.add(box(.55,.6,.55,mat('#111'),p.x,-.3,p.z))}}
+ return g}
+const AMPN=['LRC','BCLK','DIN','GAIN','SD','GND','VIN'];
+function amp(pinLen=1){const g=new THREE.Group();const w=7.6,d=7.0;
+ const b=texBox(w,.18,d,'#4b2a7b',(c,s)=>{c.textAlign='center';c.font='600 14px Inter,sans-serif';
+  AMPN.forEach((n,k)=>{const x=(k-3+w/2)*s;c.fillStyle='#c9a84a';c.beginPath();c.arc(x,(d-.5)*s,9,0,7);c.fill();c.fillStyle='#fff';c.fillText(n,x,(d-1.15)*s)});
+  c.font='600 20px Inter,sans-serif';c.fillText('MAX98357A',w*s/2,d*s*.5);
+  for(const [x,t] of [[-.8,'–'],[.8,'+']]){c.fillStyle='#c9a84a';c.beginPath();c.arc((x+w/2)*s,1.1*s,13,0,7);c.fill();c.fillStyle='#fff';c.font='700 22px Inter,sans-serif';c.fillText(t,(x+w/2+(x<0?-1.1:1.1))*s,1.1*s)}
+  for(const x of [-3,3]){c.fillStyle='#e8d9a8';c.beginPath();c.arc((x+w/2)*s,.95*s,22,0,7);c.fill()}});b.position.y=.09;g.add(b);
+ g.add(box(1.5,.35,1.5,mat('#111'),0,.35,.4));
+ for(const x of [-.8,.8])g.add(new THREE.Mesh(new THREE.ConeGeometry(.3,.35,14),mat('#dfe3e6',{metalness:.9,roughness:.2}))).position.set(x,.35,-2.4);
+ if(pinLen>0){const m=gold();for(let k=0;k<7;k++){g.add(cyl(.12,pinLen+.5,m,k-3,-(pinLen+.5)/2+.4,3,8));g.add(box(.55,.6,.55,mat('#111'),k-3,-.3,3))}}
+ g.userData.term=[V(.8,.5,-2.4),V(-.8,.5,-2.4)];return g}
+const SDN=['3V3','CS','MOSI','CLK','MISO','GND'],SDP=-3.65;
+function sdm(pinLen=1,card=false){const g=new THREE.Group();const w=9.5,d=8.5;
+ const b=texBox(w,.18,d,'#1e5aa8',(c,s)=>{c.textAlign='center';c.font='600 14px Inter,sans-serif';
+  SDN.forEach((n,k)=>{const x=(k-2.5+w/2)*s;c.fillStyle='#c9a84a';c.beginPath();c.arc(x,(SDP+d/2)*s,9,0,7);c.fill();c.fillStyle='#fff';c.fillText(n,x,(SDP+d/2+.75)*s)});
+  for(const x of [-3.9,3.9]){c.fillStyle='#f2f2f2';c.beginPath();c.arc((x+w/2)*s,(SDP+d/2)*s,14,0,7);c.fill()}});b.position.y=.09;g.add(b);
+ g.add(box(6.4,.9,5.6,mat('#c7cbcf',{metalness:.7,roughness:.3}),0,.63,1.25));
+ for(let k=0;k<6;k++)g.add(box(.5,.15,.35,mat('#2a2a2a'),k-2.5,.25,-2.05));
+ if(card)g.add(box(4.3,.12,3.2,mat('#2b2b2b'),0,.68,4.3));
+ if(pinLen>0){const m=gold();for(let k=0;k<6;k++){g.add(cyl(.12,pinLen+.5,m,k-2.5,-(pinLen+.5)/2+.4,SDP,8));g.add(box(.55,.6,.55,mat('#111'),k-2.5,-.3,SDP))}}
+ return g}
+function place(g,o,x,y,z,ry=0){o.position.set(x,y,z);o.rotation.y=ry;g.add(o);o.updateMatrixWorld(true);return o}
+const toW=(o,l)=>o.localToWorld(l.clone());
+function ledAt(g,x,z,y=0){const lm=glowMat('#ffe2a0','#ffb347',{transparent:true,opacity:.85});const L=new THREE.Group();
+ L.add(cyl(.75,1.4,lm,0,1.4,0,20));const dome=new THREE.Mesh(new THREE.SphereGeometry(.75,20,12,0,Math.PI*2,0,Math.PI/2),lm);dome.position.y=2.1;L.add(dome);
+ L.add(cyl(.85,.25,lm,0,.75,0,20));L.position.set(x,y,z);g.add(L);return lm}
+function speaker(g,x,z,y=0){g.add(box(7.9,1.4,5.5,mat('#9aa0a6',{metalness:.7,roughness:.35}),x,y+.2,z));const cone=box(5.6,.3,3.4,mat('#2a2a2a'),x,y+.95,z);g.add(cone);return cone}
+function toggle(g,x,z,y=0){g.add(box(3.4,2,1.8,mat('#c7cbcf',{metalness:.6}),x,y+1,z));const lev=cyl(.35,3,mat('#d9d9d9',{metalness:.8}),x,y+3,z,12);lev.rotation.z=.3;g.add(lev);return lev}
+function tact(g,x,z,y=0,legs=true){g.add(box(2.4,1.0,2.4,mat('#2b2b2b'),x,y+.5,z));g.add(box(2.6,.12,2.6,mat('#c7cbcf',{metalness:.7}),x,y+1.05,z));
+ const cap=cyl(.65,.7,mat('#c0392b',{roughness:.4}),x,y+1.45,z,24);g.add(cap);
+ if(legs){const m=mat('#bfc4c7',{metalness:.8});for(const dx of [-1,1])for(const dz of [-1,1])g.add(cyl(.08,.9,m,x+dx,y-.1,z+dz*1.5,6))}
+ cap.userData.y0=cap.position.y;return cap}
+function iron(g,tip,dir){const I=new THREE.Group();I.position.copy(tip);
+ const tm=glowMat('#7a5a40','#ff7a2a');tm.emissiveIntensity=.8;const c=new THREE.Mesh(new THREE.ConeGeometry(.35,1.5,16),tm);c.rotation.x=-Math.PI/2;c.position.z=.75;I.add(c);
+ const sh=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,5,16),mat('#c7cbcf',{metalness:.8,roughness:.25}));sh.rotation.x=Math.PI/2;sh.position.z=4;I.add(sh);
+ const ha=new THREE.Mesh(new THREE.CylinderGeometry(.9,.8,9,20),mat('#2f6fd6',{roughness:.5}));ha.rotation.x=Math.PI/2;ha.position.z=11;I.add(ha);
+ I.lookAt(tip.clone().add(dir));I.traverse(o=>{if(o.isMesh)o.castShadow=true});g.add(I)}
+function joint(g,p){const m=mat('#dfe3e6',{metalness:.9,roughness:.2});const j=new THREE.Mesh(new THREE.ConeGeometry(.32,.4,14),m);j.position.copy(p);j.castShadow=true;g.add(j)}
+
+// ---------- world (board + parts) turns over as a whole ----------
+const PR=r=>r-15.5,BW=35.1,BD=20.4,BZ=.5,TH=.63;
+const ZZ={"A": 6, "B": 5, "C": 4, "D": 3, "E": 2, "F": -1, "G": -2, "H": -3, "I": -4, "J": -5, "J+": -7.65, "J-": -8.6, "A-": 8.7, "A+": 9.7},SOCK={"D1n": [1, "B", ["3V3", "D8", "D7", "D6", "D5", "D0", "A0", "RST"]], "D1f": [1, "I", ["5V", "G", "D4", "D3", "D2", "D1", "RX", "TX"]], "SD": [14, "E", ["GND", "MISO", "CLK", "MOSI", "CS", "3V3"]], "AMP": [12, "F", ["LRC", "BCLK", "DIN", "GAIN", "SDpin", "GND", "VIN"]], "TLC": [22, "F", ["LAT", "/OE", "CLK", "DIN", "GND", "V+"]]},WIRES=[["pw", "1J", "J+1", "red", [], 0.3], ["pw", "2J", "J-2", "black", [], 0.45], ["sd1", "14A", "A-14", "black", [], 0.45], ["sd1", "1C", "19A", "orange", [[1.7, 3.5], [11.4, 3.5], [11.4, 8.0], [19, 8.0]], 0.3], ["sd1", "8H", "18D", "gray", [[10.2, -3], [10.2, 0.6], [12.6, 0.6], [12.6, 3.0]], 0.55], ["sd2", "4A", "15A", "purple", [[4, 6.7], [15, 6.7]], 0.75], ["sd2", "5A", "16A", "yellow", [[5, 7.1], [16, 7.1]], 0.95], ["sd2", "3A", "17A", "brown", [[3, 7.55], [17, 7.55]], 0.6], ["tl1", "26J", "J-26", "black", [], 0.95], ["tl1", "27J", "J+27", "red", [], 0.95], ["tl1", "23J", "J-23", "black", [], 0.95], ["tl2", "5J", "24J", "yellow", [[5, -5.75], [24, -5.75]], 0.35], ["tl2", "6J", "25J", "blue", [[6, -6.3], [25, -6.3]], 0.35], ["tl2", "6D", "22H", "green", [[6, 1.0], [20, 1.0], [20, -3]], 0.8], ["am1", "17J", "J-17", "black", [], 0.95], ["am1", "18J", "J+18", "red", [], 0.95], ["am2", "3G", "12G", "green", [], 0.35], ["am2", "2D", "13H", "white", [[2, 0.2], [11.2, 0.2], [11.2, -3]], 1.0], ["am2", "7J", "14J", "blue", [], 0.6]];
+const sp=h=>/^[JA][+-]/.test(h)?[h.slice(0,2),+h.slice(2)]:[h.slice(-1),+h.slice(0,-1)];
+const P=(h,y=0)=>{const [c,r]=sp(h);return V(PR(r),y,ZZ[c])};
+const Rg=(...ids)=>ids.map(k=>[I[k],I[k]]),from=k=>[[0,0],[I[k],NS]];
+function boardTex(under){return (c,s)=>{const xc=x=>(x+BW/2-.15)*s,zc=z=>(under?(BD/2-(z-BZ)):(z-BZ+BD/2))*s;
+ const ring=(x,z,r=17)=>{c.fillStyle='#b8933f';c.beginPath();c.arc(xc(x),zc(z),r,0,7);c.fill();c.fillStyle='#0a0a0a';c.beginPath();c.arc(xc(x),zc(z),r*.55,0,7);c.fill()};
+ c.lineCap='round';c.strokeStyle=under?'#4a4436':'#2b2b28';c.lineWidth=under?20:12;const ln=(x0,z0,x1,z1)=>{c.beginPath();c.moveTo(xc(x0),zc(z0));c.lineTo(xc(x1),zc(z1));c.stroke()};
+ for(let r=1;r<=30;r++){ln(PR(r),ZZ.A,PR(r),ZZ.E);ln(PR(r),ZZ.F,PR(r),ZZ.J)}
+ for(const k of ['J+','J-','A+','A-'])ln(PR(1),ZZ[k],PR(30),ZZ[k]);
+ c.fillStyle='#eef2ee';c.strokeStyle='#eef2ee';c.textAlign='center';c.textBaseline='middle';
+ c.font='600 26px Inter,sans-serif';for(let r=1;r<=30;r++)for(const z of [-6.3,7.3]){c.save();c.translate(xc(PR(r)),zc(z));if(!under)c.rotate(-Math.PI/2);c.fillText(String(r),0,0);c.restore()}
+ c.font='700 30px Inter,sans-serif';for(const k of 'ABCDEFGHIJ')for(const x of [PR(.05),PR(31.05)])c.fillText(k,xc(x),zc(ZZ[k]));
+ for(const k of ['J+','J-','A+','A-'])for(const x of [PR(.1),PR(30.95)]){c.fillStyle=k[1]=='+'?'#ff9486':'#9cc0ff';c.beginPath();c.arc(xc(x),zc(ZZ[k]),15,0,7);c.fill();c.fillStyle='#111';c.font='800 30px Inter,sans-serif';c.fillText(k[1]=='+'?'+':'–',xc(x),zc(ZZ[k])+1)}
+ c.lineWidth=4;c.strokeStyle='#cfd6d0';ln(PR(-.85),ZZ['J+'],PR(-.85),-.6);ln(PR(-.85),1.6,PR(-.85),ZZ['A+']);ln(PR(32.1),ZZ['J-'],PR(32.1),-.6);ln(PR(32.1),1.6,PR(32.1),ZZ['A-']);
+ for(let r=1;r<=30;r++){for(const k of 'ABCDEFGHIJ')ring(PR(r),ZZ[k]);for(const k of ['J+','J-','A+','A-'])ring(PR(r),ZZ[k])}
+ for(const x of [PR(-.85),PR(32.1)])for(const z of [0,1])ring(x,z);
+ ring(PR(1),.5,42);ring(PR(29.7),.5,42);for(const x of [PR(0),PR(31)])for(const z of [-6.45,7.5])ring(x,z,24);
+ c.fillStyle='#b8933f';c.font='500 40px Inter,sans-serif';c.fillText(under?'UNDERSIDE':'TOP SIDE',xc(PR(15.5)),zc(.5))}}
+{const side=mat('#1c1c1c');const a=mat('#ffffff',{map:tex(BW,BD,'#1c1c1c',boardTex(false),48)}),b=mat('#ffffff',{map:tex(BW,BD,'#1c1c1c',boardTex(true),48)});
+ const m=new THREE.Mesh(new THREE.BoxGeometry(BW,TH,BD),[side,side,a,b,side,side]);m.position.set(.15,-TH/2,BZ);m.castShadow=m.receiveShadow=true;world.add(m)}
+const tag=(g,t,p,s=.8,under=false,col)=>{const l=label(t,p,s,col&&'#1b1206',col);l.userData.under=under;g.add(l);tags.push(l);return l};
+// ---------- joints underneath ----------
+const joints=[];const jgeo=new THREE.ConeGeometry(.36,.42,14),stub=new THREE.CylinderGeometry(.07,.07,.28,8);
+function solder(id,pts,names){const g=part([[I[id],NS]],0,{nohl:true});
+ pts.forEach((p,k)=>{const m=mat('#dfe3e6',{metalness:.55,roughness:.28});const j=new THREE.Mesh(jgeo,m);j.rotation.x=Math.PI;j.position.set(p.x,-TH-.2,p.z);g.add(j);const t=new THREE.Mesh(stub,m);t.position.set(p.x,-TH-.45,p.z);g.add(t);joints.push({m,at:I[id]});
+ })
+ if(names){const h=part(Rg(id),0,{nohl:true});names.forEach(([t,p,dz=1.25])=>tag(h,t,V(p.x,-TH-1.0,p.z+dz),names.length>4?.66:.8,true,'#ffcf7a'))}}
+const smat=mat('#1b1b1b',{roughness:.5});
+function socket(id,r0,c,names,n=names.length){const g=part(from(id),0);const x=PR(r0+(n-1)/2),z=ZZ[c];g.add(box(n+.05,3.35,1,smat,x,1.675,z));
+ for(let k=0;k<n;k++){g.add(box(.42,.05,.42,mat('#c9a84a',{metalness:.6}),PR(r0+k),3.36,z));g.add(box(.2,.06,.2,mat('#000'),PR(r0+k),3.38,z))}
+ return [...Array(n)].map((_,k)=>V(PR(r0+k),0,z))}
+{const a=socket('sd1n',1,'B',SOCK.D1n[2]),b=socket('sd1n',1,'I',SOCK.D1f[2]);solder('sd1n',[...a,...b],[['1B',a[0]],['8B',a[7]],['1I',b[0]],['8I',b[7]]]);
+ for(const [id,k,dz] of [['sSD','SD',1.4],['sAMP','AMP',1.4],['sTLC','TLC',1.4]]){const [r0,c,n]=SOCK[k];const q=socket(id,r0,c,n);solder(id,q,[[r0+c,q[0],dz],[(r0+n.length-1)+c,q[q.length-1],dz]]);
+  const h=part(Rg(id),0,{nohl:true});tag(h,r0+c,V(q[0].x,4.6,q[0].z),.85);tag(h,(r0+n.length-1)+c,V(q[q.length-1].x,4.6,q[0].z),.85)}
+ const h=part(Rg('sd1n'),0,{nohl:true});tag(h,'1B',V(a[0].x,4.6,a[0].z),.85);tag(h,'8B',V(a[7].x,4.6,a[7].z),.85);tag(h,'1I',V(b[0].x,4.6,b[0].z),.85);tag(h,'8I',V(b[7].x,4.6,b[7].z),.85)}
+// ---------- flat wires ----------
+function path(g,pts,color,r=.17){const m=mat(COL[color]||color,{roughness:.45});
+ for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1],d=b.clone().sub(a),L=d.length();if(L<.01)continue;const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,10),m);c.position.copy(a).addScaledVector(d,.5);c.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());c.castShadow=true;g.add(c);
+  const s=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),m);s.position.copy(b);g.add(s)}}
+const byStep={};
+for(const [id,a,b,col,way,y] of WIRES){const g=part(from(id),0);const p=P(a),q=P(b);const h=y+.12;
+ path(g,[p.clone().setY(-.05),p.clone().setY(h),...way.map(([r,z])=>V(PR(r),h,z)),q.clone().setY(h),q.clone().setY(-.05)],col);(byStep[id]=byStep[id]||[]).push([a,p],[b,q])}
+for(const id in byStep){const l=byStep[id];const nm=h=>/^[JA][+-]/.test(h)?h[1].replace('-','–')+' rail '+h.slice(2):h;
+ const h=part(Rg(id),0,{nohl:true});l.forEach(([n,p])=>{const t=nm(n);tag(h,t,V(p.x,1.5,p.z+(p.z<-7?-1.3:p.z>8?1.3:.0)),.72)});
+ solder(id,[...l.map(x=>x[1]),...(id==='pw'?[V(PR(32.1),0,0),V(PR(32.1),0,1)]:[])],[...l.map(([n,p])=>[nm(n),p,p.z<-7?-1.6:1.25]),...(id==='pw'?[['bridge',V(PR(31),0,.5),0]]:[])])}
+{const g=part(from('pw'),0);path(g,[V(PR(32.1),-.05,0),V(PR(32.1),.3,0),V(PR(32.1),.3,1),V(PR(32.1),-.05,1)],'#d5d9dc',.12);const h=part(Rg('pw'),0,{nohl:true});tag(h,'bridge',V(PR(32.1),1.9,.5),.8)}
+// capacitor
+{const g=part(from('c2'),0);const x=PR(9),z=(ZZ['J+']+ZZ['J-'])/2;g.add(cyl(1.55,4.6,mat('#23264a'),x,2.4,z,28));const s=new THREE.Mesh(new THREE.CylinderGeometry(1.57,1.57,4.5,20,1,true,Math.PI*.8,Math.PI*.4),mat('#d5dcf0',{side:THREE.DoubleSide}));s.position.set(x,2.4,z);g.add(s);g.add(cyl(1.35,.05,mat('#8f9599'),x,4.73,z,28));g.add(box(1.3,.12,.5,mat('#f4f6ff'),x,4.75,z-1.2));
+ const h=part(Rg('c2'),0,{nohl:true});tag(h,'long leg: + rail, 9',V(x+4.6,5.4,z+1.2),.62);tag(h,'stripe: – rail, 9',V(x+4.6,5.4,z-.9),.62);solder('c2',[P('J+9'),P('J-9')],[['+ long leg',P('J+9'),1.3],['– stripe',P('J-9'),-1.4]])}
+// practice joints
+{const pts=[P('30A'),P('30C'),P('30E')];const g=part(Rg('joint'),0,{nohl:true});pts.forEach(p=>g.add(cyl(.09,2.2,mat('#d9b48a',{metalness:.5}),p.x,.9,p.z,8)));
+ const mk=(p,good)=>{const m=mat('#dfe3e6',{metalness:.55,roughness:.25});if(good){const j=new THREE.Mesh(new THREE.ConeGeometry(.42,.5,18),m);j.rotation.x=Math.PI;j.position.set(p.x,-TH-.25,p.z);g.add(j)}else{const j=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),m);j.position.set(p.x,-TH-.62,p.z);g.add(j)}g.add(cyl(.09,.9,mat('#d9b48a',{metalness:.5}),p.x,-TH-.4,p.z,8))};
+ mk(pts[0],true);mk(pts[1],false);
+ tag(g,'good: volcano',V(pts[0].x-3.4,-TH-.5,pts[0].z+.1),.62,true,'#a9e5b4');tag(g,'bad: ball, ring bare',V(pts[1].x-4.1,-TH-.5,pts[1].z+.1),.62,true,'#ffb3a8');
+ const tip=V(pts[2].x+.12,-TH-.12,pts[2].z);iron(g,tip,V(.9,-1.0,-.5).normalize());const sw=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(pts[2].x-.3,-TH-.1,pts[2].z),V(pts[2].x-2,-TH-1.6,pts[2].z-.8),V(pts[2].x-6,-TH-3,pts[2].z-3)]),20,.12,8),mat('#cfd4d8',{metalness:.2,roughness:.4}));g.add(sw);
+ tag(g,'iron',V(pts[2].x+3.4,-TH-2.2,pts[2].z-2.6),.7,true);tag(g,'solder wire',V(pts[2].x-7,-TH-3.4,pts[2].z-2.6),.62,true);tag(g,'30A, 30C, 30E',V(pts[1].x-3.6,2.2,pts[1].z),.7)}
+{const g=part(Rg('know'),0,{nohl:true});const cm=()=>new THREE.MeshStandardMaterial({color:'#ffcf5a',emissive:'#ffb347',emissiveIntensity:.6,transparent:true,opacity:.6});
+ for(const y of [.05,-TH-.05]){for(const [a,b] of [['A','E'],['F','J']]){const m=new THREE.Mesh(new THREE.BoxGeometry(.7,.06,4.7),cm());m.position.set(PR(14),y,(ZZ[a]+ZZ[b])/2);g.add(m)}const r=new THREE.Mesh(new THREE.BoxGeometry(29.7,.06,.6),cm());r.position.set(0,y,ZZ['J+']);g.add(r)}
+ tag(g,'14A to 14E: joined',V(PR(14),1.8,4),.85);tag(g,'14F to 14J: joined',V(PR(14),1.8,-3),.85);tag(g,'whole + rail: joined',V(PR(24),1.6,-9.6),.85);tag(g,'row A = your side',V(PR(4),1.4,11.6),.85);
+ tag(g,'row A is at the back now',V(PR(6),-TH-1.4,11.6),.85,true);tag(g,'1 is still on the left',V(PR(4.5),-TH-1.4,.5),.85,true)}
+// ---------- modules, sized from photos ----------
+function pinsDown(g,list){const m=gold();for(const p of list){g.add(cyl(.12,2.4,m,p.x,-1.7,p.z,8));g.add(box(.9,.95,.9,mat('#111'),p.x,-.48,p.z))}}
+function myD1(){const g=new THREE.Group(),w=13.2,d=10.1,x0=-w/2+3.5,T=SOCK.D1n[2],B=SOCK.D1f[2];
+ const b=texBox(w,.4,d,'#1e4fa6',(c,s)=>{c.textAlign='center';for(let k=0;k<8;k++){const x=(x0+k+w/2)*s;for(const [n,z,o] of [[B[k],-4.5,30],[T[k],4.5,-28]]){c.fillStyle='#b8933f';c.beginPath();c.arc(x,(z+d/2)*s,13,0,7);c.fill();c.fillStyle='#fff';c.font='600 21px Inter,sans-serif';c.fillText(n,x,(z+d/2)*s+o)}}c.font='600 26px Inter,sans-serif';c.fillText('D1 mini',9*s,5*s)});b.position.y=.2;g.add(b);
+ g.add(box(1.7,.5,4.2,mat('#1b1b1b'),-1.8,.65,-.2));g.add(box(3.0,1.25,3.6,mat('#b8bcc0',{metalness:.8,roughness:.3}),-w/2+.4,1.0,-.2));g.add(box(1.5,.7,.9,mat('#eee'),-w/2+1.4,.75,4));
+ g.add(box(6,1.25,7,mat('#8f9599',{metalness:.7,roughness:.4}),w/2-4.4,-.65,0));
+ const led=glowMat('#2a4a9a','#3d7bff');g.add(box(.6,.25,.4,led,w/2-.9,.52,-3.4));g.userData.led=led;pinsDown(g,[...Array(8)].flatMap((_,k)=>[V(x0+k,0,-4.5),V(x0+k,0,4.5)]));g.userData.x0=x0;return g}
+function mySD(){const g=new THREE.Group(),w=7,d=7.1,N=['3V3','CS','MOSI','CLK','MISO','GND'];// card away from the pins, 3V3 left (as in the photo)
+ const b=texBox(w,.4,d,'#1e5aa8',(c,s)=>{c.textAlign='center';N.forEach((n,k)=>{const x=(k-2.5+w/2)*s;c.fillStyle='#b8933f';c.beginPath();c.arc(x,(d-.5)*s,13,0,7);c.fill();c.save();c.translate(x,(d-1.45)*s);c.rotate(Math.PI);c.fillStyle='#fff';c.font='700 19px Inter,sans-serif';c.fillText(n,0,0);c.restore()})});b.position.y=.2;g.add(b);
+ g.add(box(5.7,.75,4,mat('#c7cbcf',{metalness:.7,roughness:.3}),0,.78,-1.4));g.add(box(4.3,.3,3.6,mat('#26282b'),.2,.72,-4.6));pinsDown(g,N.map((_,k)=>V(k-2.5,0,d/2-.5)));g.userData.pz=d/2-.5;return g}
+function myAmp(){const g=amp(0);pinsDown(g,AMPN.map((_,k)=>V(k-3,0,3)));return g}
+function myTLC(){const g=tlc('none');pinsDown(g,TLCN.map((_,k)=>tlcPinL(k)));return g}
+const MY=4.3,allr=(...x)=>[...Rg('end','kit',...x),[I.done,NS]];
+let dled=[];
+{const g=part(allr('tpw','tsd','ttl','tam'),0);const m=myD1();place(g,m,PR(1)-m.userData.x0,MY,.5);dled.push(m.userData.led);const h=part(Rg('end','tpw','done'),0,{nohl:true});tag(h,'D1 mini',V(PR(6),7,.5),.9);const u=part([...Rg('tpw','tsd','ttl','tam'),[I.done,NS]],0,{nohl:true});cable(u,[V(PR(-13),-2,2),V(PR(-9),2,.5),V(PR(-5.2),MY+1,.3)],.5);u.add(box(3,1.3,2.8,mat('#2a2a2a'),PR(-4.6),MY+1,.3));}
+{const g=part(allr('tsd'),0);const m=mySD();place(g,m,PR(16.5),MY,ZZ.E+m.userData.pz,Math.PI);const h=part(Rg('end'),0,{nohl:true});tag(h,'microSD',V(PR(16.5),7,6),.9);const q=part(Rg('tsd'),0,{nohl:true});tag(q,'GND left, 14E',V(PR(12.2),7,2.6),.85);tag(q,'3V3 right, 19E',V(PR(21.6),7,2.6),.85);tag(q,'card towards you',V(PR(16.5),6.2,13.6),.85)}
+let A;{const g=part(allr('tam'),0);A=place(g,myAmp(),PR(15),MY,ZZ.F-3);const h=part(Rg('end'),0,{nohl:true});tag(h,'amplifier',V(PR(15),6.6,-5),.9);const q=part(Rg('tam'),0,{nohl:true});tag(q,'LRC left, 12F',V(PR(10.6),6.8,-.4),.85);tag(q,'VIN right, 18F',V(PR(20.6),6.8,-.4),.85)}
+let T;{const g=part(allr('ttl'),0);T=place(g,myTLC(),PR(24.5),MY,ZZ.F-TLCW/2+1,Math.PI/2);const h=part(Rg('end'),0,{nohl:true});tag(h,'light driver TLC5947',V(PR(24.5),7,-9),.9);const q=part(Rg('ttl'),0,{nohl:true});tag(q,'LAT left, 22F',V(PR(19.6),7,.8),.85);tag(q,'V+ right, 27F',V(PR(29.8),7,.8),.85)}
+const tleds=[];{const g=part(allr('ttl'),0,{nohl:true});for(let k=0;k<3;k++){const o=toW(T,tlcOutL(k)),v=toW(T,tlcVpL(k));const x=v.x+3+k*1.1,z=v.z-.6-k*.3;const m=ledAt(g,x,z,MY+1.6);tleds.push(m);path(g,[v.clone().setY(MY+.3),V(x+.3,MY+2.2,z)],'#c9cdd0',.07);path(g,[o.clone().setY(MY+.3),V(x-.3,MY+2.2,z)],'#c9cdd0',.07)}}
+// speaker
+let spk;{const g=part(allr('tam'),0,{nohl:true});const x=PR(11),z=-15;const sg=new THREE.Group();g.add(sg);spk=speaker(sg,x,z,-3.2);const t=A.userData.term.map(p=>toW(A,p));wire(g,t[0],V(x+1.4,-2.4,z+2.6),'red',1.6,.12);wire(g,t[1],V(x-1.2,-2.4,z+2.6),'black',1.6,.12);const h=part(Rg('tam','end'),0,{nohl:true});tag(h,'speaker',V(x-2,0,z-2.5),.85)}
+// button
+let bcap;{const g=part([[0,0],[I.btn,NS]],0,{nohl:false});const x=PR(-6),z=11;const w=(a,b,c)=>{const cu=new THREE.CatmullRomCurve3([a.clone().setY(-.05),a.clone().setY(.7),V((a.x+b.x)/2,.8,z-1),b.clone().setY(-1.6),b.clone().setY(-2.6)]);g.add(new THREE.Mesh(new THREE.TubeGeometry(cu,30,.15,8),mat(COL[c])))};
+ w(P('1A'),V(x-1.4,0,z-1.4),'orange');w(P('7A'),V(x+1.4,0,z+1.4),'white');g.add(box(4.6,1.5,4.6,mat('#1d1d1d'),x,-2.2,z));bcap=cyl(1.9,1.4,mat('#f2c230'),x,-.8,z,28);bcap.userData.y0=-.8;g.add(bcap);
+ const h=part(Rg('btn'),0,{nohl:true});tag(h,'1A',V(PR(.4),1.6,7),.8);tag(h,'7A',V(PR(7.6),1.6,7),.8);tag(h,'diagonal legs',V(x,1.8,z+3.2),.85);solder('btn',[P('1A'),P('7A')],[['1A',P('1A'),1.3],['7A',P('7A'),1.3]])}
+// LED wiring on the light driver, on the table
+{const g=part(Rg('leds'),0,{nohl:true});const L=new THREE.Group();const t=tlc('none');place(L,t,0,0,0,Math.PI/2);L.position.set(27,-2.6,2);g.add(L);L.updateMatrixWorld(true);
+ for(let k=0;k<3;k++){const o=toW(t,tlcOutL(k)),v=toW(t,tlcVpL(k));const x=v.x+8,z=v.z-2.2*k-.5;const m=ledAt(g,x,z,-3.3);m.emissiveIntensity=1.4;tleds.push(m);path(g,[v.clone().setY(-2.4),v.clone().setY(-1.6+.2*k),V(x+.4,-1.6+.2*k,z+.3),V(x+.4,-2.4,z+.2)],'red',.12);path(g,[o.clone().setY(-2.4),o.clone().setY(-1.3+.2*k),V(x-.4,-1.3+.2*k,z-.3),V(x-.4,-2.4,z-.2)],'black',.12)}
+ const v=toW(t,tlcVpL(0)),o=toW(t,tlcOutL(0));tag(g,'outer hole: long leg',V(v.x+4,.6,v.z+2.8),.85);tag(g,'inner hole: short leg',V(o.x-5,.6,o.z+1.4),.85)}
+
+// ---------- step logic ----------
+let cur=0,under=false,flipT=0,camGoal=null,tgGoal=null;
+const $=id=>document.getElementById(id);const map=$('map');
+map.innerHTML=PHASES.map((p,pi)=>`<div class="ph"><b>${p}</b>${STEPS.map((s,i)=>s.ph===pi?`<button type="button" data-i="${i}" aria-label="Step ${i+1}: ${s.t}">${i+1}</button>`:'').join('')}</div>`).join('');
+map.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{show(+b.dataset.i);stage.scrollIntoView({behavior:'smooth',block:'start'})}));
+function mats(o){return [].concat(o.material||[])}
+function setEm(g,v){g.traverse(o=>{if(!o.isMesh)return;for(const m of mats(o)){if(!m.emissive||m.userData.glow)continue;m.emissive.set('#ffb347');m.emissiveIntensity=v}})}
+const visible=g=>g.userData.r.some(([a,b])=>cur>=a&&cur<=b);
+function side(u){const s=STEPS[cur];under=!!u&&!!s.u;const narrow=Math.min(1.5,Math.max(1,1.5/(stage.clientWidth/Math.max(1,stage.clientHeight))));
+ $('bTop').setAttribute('aria-pressed',!under);$('bUnd').setAttribute('aria-pressed',under);$('sides').hidden=!s.u;
+ $('sideNote').textContent=!s.u?'':under?s.u:(cur===I.know||cur===I.look?'Top side.':'Top side: put the parts in here. Then turn the board over.');
+ const c=under?(s.ucam||[s.tg[0],Math.max(20,s.cam[1]),Math.max(13,s.cam[2]*.7)]):s.cam,t=under?(s.utg||[s.tg[0],0,-s.tg[2]]):s.tg;
+ tgGoal=V(...t);camGoal=V(...c).sub(tgGoal).multiplyScalar(narrow).add(tgGoal);
+ $('next').textContent=s.u&&!under?'Turn the board over':cur===NS-1?'Back to start':'Next step';
+ tags.forEach(l=>{l.visible=l.userData.under===under;if(!l.userData.s0)l.userData.s0=l.scale.clone();l.scale.copy(l.userData.s0).multiplyScalar(narrow>1.2?1.35:1)})}
+function show(i,u){cur=Math.max(0,Math.min(NS-1,i));const s=STEPS[cur];
+ parts.forEach(g=>{g.visible=visible(g);setEm(g,0)});
+ $('num').textContent=`Step ${cur+1} of ${NS}`;$('phase').textContent=PHASES[s.ph];$('title').textContent=s.t;$('body').innerHTML=s.b;
+ const hd=s.hd||['From','To','Wire'];$('th').innerHTML='<tr>'+hd.map(h=>`<th>${h}</th>`).join('')+'</tr>';
+ $('thead').textContent=s.hd?'At a glance':'Wires in this step';
+ $('conn').innerHTML=s.c.map(r=>'<tr>'+r.map((v,k)=>k===2?`<td>${COL[v]?`<span class="sw" style="background:${COL[v]}"></span>`:''}${v}</td>`:`<td>${v}</td>`).join('')+'</tr>').join('');
+ $('prev').disabled=cur===0;
+ map.querySelectorAll('button').forEach(b=>{if(+b.dataset.i===cur)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+ joints.forEach(j=>{const now=j.at===cur;j.m.color.set(now?'#ffb23e':'#dfe3e6');j.m.emissive.set(now?'#ff8a00':'#000');j.m.emissiveIntensity=now?.6:0});
+ side(u);try{localStorage.setItem('villageSolder2',cur)}catch(e){}}
+$('prev').addEventListener('click',()=>under?side(false):show(cur-1,!!(STEPS[cur-1]||{}).u));
+$('next').addEventListener('click',()=>{const s=STEPS[cur];if(s.u&&!under)side(true);else{show(cur===NS-1?0:cur+1);if(innerWidth<800)stage.scrollIntoView({behavior:'smooth',block:'start'})}});
+$('bTop').addEventListener('click',()=>side(false));$('bUnd').addEventListener('click',()=>side(true));
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft'&&!$('prev').disabled)$('prev').click()});
+controls.addEventListener('start',()=>{camGoal=null;tgGoal=null});
+function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+new ResizeObserver(size).observe(stage);size();
+let start0=0;try{start0=Math.min(NS-1,+localStorage.getItem('villageSolder2')||0)}catch(e){}
+camera.position.set(...STEPS[start0].cam);controls.target.set(...STEPS[start0].tg);show(start0);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;const clock=new THREE.Clock();
+function frame(t){
+ if(camGoal){camera.position.lerp(camGoal,reduce?1:.08);controls.target.lerp(tgGoal,reduce?1:.08);if(camera.position.distanceTo(camGoal)<.05)camGoal=null}
+ const goal=under?1:0;flipT+=(goal-flipT)*(reduce?1:.1);if(Math.abs(goal-flipT)<.001)flipT=goal;
+ world.rotation.x=Math.PI*flipT;world.position.y=2.6*flipT+7*Math.sin(Math.PI*flipT);
+ const pulse=reduce?.25:.1+.16*(.5+.5*Math.sin(t*3));
+ parts.forEach(g=>{if(g.visible&&!g.userData.nohl&&cur>1&&g.userData.r.some(([a])=>a===cur))setEm(g,pulse)});
+ joints.forEach(j=>{if(j.at===cur)j.m.emissiveIntensity=reduce?.6:.45+.35*Math.sin(t*4)});
+ dled.forEach(m=>m.emissiveIntensity=cur>=I.tpw&&(reduce||t%1<.5)?2.2:0);
+ tleds.forEach((m,k)=>m.emissiveIntensity=cur===I.ttl?(t%3<1.8?2:.08):cur>=I.leds?1.5:.12);
+ spk.scale.set(1,cur===I.tam&&!reduce?1+.6*Math.abs(Math.sin(t*18)):1,1);
+ bcap.position.y=bcap.userData.y0-(cur===I.btn&&t%2<.35?.4:0);
+ controls.update();renderer.render(scene,camera)}
+renderer.setAnimationLoop(()=>frame(clock.getElapsedTime()));
+window.__guide={show,side,frame,renderer,steps:NS,has:STEPS.map(s=>!!s.u)};
+}
+</script>
+</body>
+</html>
